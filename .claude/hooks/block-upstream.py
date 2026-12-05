@@ -60,16 +60,44 @@ def is_upstream_target(value):
     return v == UPSTREAM_SLUG or slug_from_url(value) == UPSTREAM_SLUG
 
 
+HEREDOC_RE = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n.*?\n\s*\2[ \t]*(?=\n|$)", re.S)
+
+
+def strip_heredocs(command):
+    # heredoc 본문(PR 본문, 파일 내용 등)은 실행되는 명령이 아니므로 지운다. 시작 줄의 나머지 명령은 남긴다.
+    def keep_first_line(m):
+        first = m.group(0).split("\n", 1)[0]
+        return first
+    return HEREDOC_RE.sub(keep_first_line, command)
+
+
 def split_segments(command):
-    # &&, ||, ;, |, 줄바꿈, 서브셸 괄호 기준으로 나눈다 (따옴표 안은 대충 무시: 보수적으로 동작)
-    return [s.strip() for s in re.split(r"&&|\|\||;|\||\n|\(|\)|`|\$\(", command) if s.strip()]
-
-
-def tokenize(segment):
+    """명령 줄을 &&, ||, ;, |, 줄바꿈, 괄호 기준으로 나눈 토큰 목록들을 돌려준다.
+    따옴표 안 문자열(--body "...")은 한 토큰으로 남아 명령으로 읽히지 않는다."""
+    command = strip_heredocs(command)
     try:
-        toks = shlex.split(segment)
+        lex = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
+        lex.whitespace = " \t\r"
+        lex.whitespace_split = True
+        lex.commenters = ""
+        tokens = list(lex)
     except ValueError:
-        toks = segment.split()
+        # 따옴표가 안 닫힌 경우: 보수적으로 단순 분리
+        return [s.split() for s in re.split(r"&&|\|\||;|\||\n|\(|\)", command) if s.strip()]
+    segments, cur = [], []
+    for t in tokens:
+        if t and set(t) <= set(";&|()\n"):
+            if cur:
+                segments.append(cur)
+            cur = []
+        else:
+            cur.append(t)
+    if cur:
+        segments.append(cur)
+    return segments
+
+
+def tokenize(toks):
     # 앞쪽 환경변수 대입, command/exec/sudo 같은 접두어 제거
     while toks and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", toks[0]) or toks[0] in ("command", "exec", "sudo", "env", "time")):
         toks = toks[1:]
