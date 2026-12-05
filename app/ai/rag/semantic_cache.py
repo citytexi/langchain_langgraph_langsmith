@@ -6,7 +6,7 @@ import numpy as np
 from redis.commands.search.field import VectorField, TextField, TagField
 from redis.commands.search.index_definition import IndexDefinition, IndexType
 from redis.commands.search.query import Query
-from langchain_openai import OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 
 # TTL: 24시간 설정. 캐시 히트 시마다 갱신
 CACHE_TTL = int(os.getenv("SEMANTIC_CACHE_TTL", 86400))
@@ -23,8 +23,8 @@ CACHE_PREFIX = "semantic_cache:"
 # idx:semantic_cache라는 이름의 인덱스(카테고리)로 묶어 더 빠르게 벡터 검색
 INDEX_NAME = "idx:semantic_cache"
 
-# text-embedding-3-large 차원 (vector_store.py와 동일 모델 사용)
-VECTOR_DIM = 3072
+# bge-m3 차원 (vector_store.py와 동일 모델 사용)
+VECTOR_DIM = 1024
 
 # Redis Stack 기반 Semantic Cache
 # 초기화, 저장, 검색 함수로 구성
@@ -44,10 +44,7 @@ class SemanticCache:
             )
             self.r.ping()  # 연결확인
             # pgvector에 저장되는 모델과 동일한 모델설정.
-            self.embeddings = OpenAIEmbeddings(
-                model="text-embedding-3-large",
-                api_key=os.getenv("OPENAI_API_KEY"),
-            )
+            self.embeddings = OllamaEmbeddings(model="bge-m3")
             self._ensure_index()
             self._available = True
             print("[SemanticCache] Redis 연결 성공")

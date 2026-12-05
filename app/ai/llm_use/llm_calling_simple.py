@@ -1,44 +1,54 @@
 import os
-from openai import OpenAI
+from anthropic import Anthropic
 from .classification_list import TOOLS
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = Anthropic(api_key=os.getenv("CLAUDE_STUDY_API_KEY"))
+
+# Claude tool 형식: OpenAI function calling 형식(TOOLS)을 {name, description, input_schema}로 변환
+CLAUDE_TOOLS = [
+    {
+        "name": t["function"]["name"],
+        "description": t["function"]["description"],
+        "input_schema": t["function"]["parameters"],
+    }
+    for t in TOOLS
+]
+
 def generate_response(user_message: str) -> str:
-    response = client.chat.completions.create(
-        model="gpt-4.1-mini",
+    response = client.messages.create(
+        model="claude-haiku-5-5",
+        # Claude는 system 프롬프트를 messages가 아닌 system 파라미터로 전달
+        system="데이터베이스 조회가 필요하지 않은 일반적인 대화에 자연스럽게 응답하세요.답변은 간결하게 1-3문장 이내로 유지하세요.",
         messages=[
-            {
-                "role": "system",
-                "content": "데이터베이스 조회가 필요하지 않은 일반적인 대화에 자연스럽게 응답하세요.답변은 간결하게 1-3문장 이내로 유지하세요.",
-            },
             {
                 "role": "user",
                 "content": user_message,
             },
         ],
         temperature=0.5,
-        # max_completion_tokens=100
+        # Claude는 max_tokens 필수
+        max_tokens=500,
     )
-    return response.choices[0].message.content.strip()
+    return response.content[0].text.strip()
 
 
 def classify_message(message: str) -> str:
-    response = client.chat.completions.create(
+    response = client.messages.create(
         # temperature는 분류 작업에 맞는 낮은 값으로 설정. 기본값은 1
-        model="gpt-4.1-mini",
+        model="claude-haiku-5-5",
         messages=[
             # {"role": "system","content": "사용자의 질문을 분석하여 가장 적절한 tool을 선택하세요."},
             {"role": "user", "content": message}
         ],
-        tools=TOOLS,
-        tool_choice="auto",
-        temperature=0
+        tools=CLAUDE_TOOLS,
+        tool_choice={"type": "auto"},
+        temperature=0,
+        max_tokens=200,
         )
-    tool_calls = response.choices[0].message.tool_calls
+    tool_calls = [block for block in response.content if block.type == "tool_use"]
     if not tool_calls:
         return "답변이 어려운 질문입니다."
-    return tool_calls[0].function.name
-
+    return tool_calls[0].name
 
 
 # def classify_message(message: str) -> str:

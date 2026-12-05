@@ -9,14 +9,14 @@ python-dotenv # load .env
 pydantic[email] # data validation
 
 # ai tool
-openai # OpenAI API client
+anthropic # Claude API client
 pgvector # vector similarity search extension for PostgreSQL
 langchain # LLM orchestration framework, +LangSmith
-langchain-openai  # LangChain + OpenAI integration
+langchain-anthropic # LangChain + Claude integration
 langchain-postgres # LangChain + PostgreSQL vector store
 langchain-text-splitters # LangChain chunking utility
 langchain-community # BM25Retriever 
-langchain_ollama
+langchain_ollama # local LLM + local embedding (OllamaEmbeddings)
 rank-bm25 # BM25 algorithm (langchain-community BM25Retriever related)
 langgraph # LangGraph
 langgraph-checkpoint-postgres # LangGraph interrupt checkpoint save
