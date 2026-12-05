@@ -54,7 +54,7 @@ def execute_action(action_name: str, args: dict, db: Session, member_id: int) ->
 # action 선택 및 파라미터 추출용 LLM
 _llm = ChatAnthropic(
     model="claude-haiku-5-5",
-    api_key=os.getenv("ANTHROPIC_API_KEY"),
+    api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
     temperature=0,
 )
 

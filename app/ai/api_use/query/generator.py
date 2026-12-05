@@ -19,7 +19,7 @@ from app.ai.api_use.query.schema_context import (
 #  temperature=0: 재현 가능한 결정론적 SQL 생성
 llm_sql = ChatAnthropic(
     model="claude-haiku-5-5",
-    api_key=os.getenv("ANTHROPIC_API_KEY"),
+    api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
     temperature=0,          # SQL은 창의성 불필요 → 0 고정
     max_tokens=1000,        # SQL이 지나치게 길어지는 것을 방지
 )

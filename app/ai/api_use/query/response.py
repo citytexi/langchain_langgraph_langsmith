@@ -10,7 +10,7 @@ from langchain_core.output_parsers import StrOutputParser
 #  temperature=0.3: 약간의 자연스러움을 허용하되 일관성 유지
 llm_format = ChatAnthropic(
     model="claude-haiku-5-5",
-    api_key=os.getenv("ANTHROPIC_API_KEY"),
+    api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
     temperature=0.3,
     max_tokens=1500,
 )

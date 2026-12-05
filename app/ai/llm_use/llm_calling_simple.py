@@ -2,7 +2,7 @@ import os
 from anthropic import Anthropic
 from .classification_list import TOOLS
 
-client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+client = Anthropic(api_key=os.getenv("CLAUDE_STUDY_API_KEY"))
 
 # Claude tool 형식: OpenAI function calling 형식(TOOLS)을 {name, description, input_schema}로 변환
 CLAUDE_TOOLS = [

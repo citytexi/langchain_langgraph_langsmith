@@ -28,7 +28,7 @@ def process_api_request(message: str, db: Session, member_id: int) -> str:
 #  의도 분류 LLM. 셋 중 하나의 도구를 반드시 호출하도록 강제.
 _llm_classify = ChatAnthropic(
     model="claude-haiku-5-5",
-    api_key=os.getenv("ANTHROPIC_API_KEY"),
+    api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
     temperature=0,  # 분류 목적의 낮은 temperature값 설정.
 ).bind_tools(INTENT_LIST, tool_choice="any")  # Anthropic은 "required" 대신 "any"
 
