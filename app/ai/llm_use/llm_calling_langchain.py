@@ -1,5 +1,5 @@
 import os
-from langchain_openai import ChatOpenAI
+from langchain_anthropic import ChatAnthropic
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import StrOutputParser
@@ -11,9 +11,9 @@ from app.ai.llm_use.classification_list import TOOLS
 # llm_classify = ChatGoogleGenerativeAI(model="gemini-1.5-pro")
 # llm_classify = ChatAnthropic(model="claude-opus-4-5")
 # 모델이 바뀌어도 bind_tools(), invoke(), StrOutputParser() 등 나머지 코드는 그대로 사용 가능
-llm_chat = ChatOpenAI(
-    model="gpt-4.1-mini",
-    api_key=os.getenv("OPENAI_API_KEY"),
+llm_chat = ChatAnthropic(
+    model="claude-haiku-5-5",
+    api_key=os.getenv("ANTHROPIC_API_KEY"),
 #  temperature=0.5: 더 높은 자유도 부여
     temperature=0.5,
     max_tokens=500,
@@ -30,9 +30,9 @@ def generate_general_response(user_message: str) -> str:
     return response
 
 
-llm_classify = ChatOpenAI(
-    model="gpt-4.1-mini",
-    api_key=os.getenv("OPENAI_API_KEY"),
+llm_classify = ChatAnthropic(
+    model="claude-haiku-5-5",
+    api_key=os.getenv("ANTHROPIC_API_KEY"),
     temperature=0
 )
 llm_with_tools = llm_classify.bind_tools(TOOLS)
@@ -46,9 +46,9 @@ def classify_message_langchain(message: str) -> str:
 
 
 
-llm_response = ChatOpenAI(
-    model="gpt-4.1-mini",
-    api_key=os.getenv("OPENAI_API_KEY"),
+llm_response = ChatAnthropic(
+    model="claude-haiku-5-5",
+    api_key=os.getenv("ANTHROPIC_API_KEY"),
     temperature=0.3  
 )
 def generate_response_langchain(user_message: str, data: str) -> str:
