@@ -72,7 +72,8 @@ def get_action_name(user_message: str, action_list: list) -> tuple:
 
     if not response.tool_calls:
         print("[registry] action 미선택 → LLM 직접 응답 반환")
-        return None, response.content or "요청을 처리하려면 더 구체적인 정보가 필요합니다."
+        # content는 thinking 블록이 섞인 리스트일 수 있어 .text로 text 블록만 꺼낸다
+        return None, response.text or "요청을 처리하려면 더 구체적인 정보가 필요합니다."
 
     action_call = response.tool_calls[0]
     print(f"[registry] action 선택 | action={action_call['name']} | args={action_call['args']}")

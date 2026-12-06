@@ -56,14 +56,15 @@ def generate_sql(user_message: str) -> str:
     ),
     ("user", "{user_message}"),
     ])
-    chain = prompt | llm_sql
+    # Claude 응답 content는 thinking 블록이 섞인 리스트일 수 있어 StrOutputParser로 text만 꺼낸다
+    chain = prompt | llm_sql | StrOutputParser()
     
     response = chain.invoke({
         "schema": schema,
         "examples": FEW_SHOT_EXAMPLES,
         "user_message": user_message,
     })
-    return response.content
+    return response
 
 # 사용자 질문에서 관련 테이블을 LLM으로 선택
 def _select_relevant_tables(user_message: str) -> list[str]:

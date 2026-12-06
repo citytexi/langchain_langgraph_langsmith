@@ -28,7 +28,8 @@ def generate_response(user_message: str) -> str:
         # Claude는 max_tokens 필수
         max_tokens=500,
     )
-    return response.content[0].text.strip()
+    # content 첫 블록이 thinking일 수 있어 text 블록만 모은다
+    return "".join(block.text for block in response.content if block.type == "text").strip()
 
 
 def classify_message(message: str) -> str:
