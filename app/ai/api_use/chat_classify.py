@@ -29,7 +29,7 @@ def process_api_request(message: str, db: Session, member_id: int) -> str:
 _llm_classify = ChatAnthropic(
     model="claude-haiku-5-5",
     api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
-    temperature=0,  # 분류 목적의 낮은 temperature값 설정.
+    # temperature 미지원(Claude API 400 deprecated)
 ).bind_tools(INTENT_LIST, tool_choice="any")  # Anthropic은 "required" 대신 "any"
 
 # 사용자 메시지 의도 분류: "QUERY" | "ACTION" | "GENERAL"

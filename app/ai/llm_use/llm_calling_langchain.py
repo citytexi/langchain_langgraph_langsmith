@@ -14,8 +14,7 @@ from app.ai.llm_use.classification_list import TOOLS
 llm_chat = ChatAnthropic(
     model="claude-haiku-5-5",
     api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
-#  temperature=0.5: 더 높은 자유도 부여
-    temperature=0.5,
+#  temperature 미지원(Claude API 400 deprecated)
     max_tokens=500,
 )
 
@@ -33,7 +32,6 @@ def generate_general_response(user_message: str) -> str:
 llm_classify = ChatAnthropic(
     model="claude-haiku-5-5",
     api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
-    temperature=0
 )
 llm_with_tools = llm_classify.bind_tools(TOOLS)
 def classify_message_langchain(message: str) -> str:
@@ -49,7 +47,6 @@ def classify_message_langchain(message: str) -> str:
 llm_response = ChatAnthropic(
     model="claude-haiku-5-5",
     api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
-    temperature=0.3  
 )
 def generate_response_langchain(user_message: str, data: str) -> str:
     prompt = ChatPromptTemplate.from_messages([

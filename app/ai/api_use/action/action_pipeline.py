@@ -32,11 +32,10 @@ def call_action_pipeline(user_message: str, db: Session, member_id: int) -> str:
 
 
 # 1단계: 카테고리 분류용 LLM
-# 파라미터 추출은 창의성 불필요하므로, temperature=0. 카테고리 이름만 출력하면 되므로 max_tokens 최소화
+# 카테고리 이름만 출력하면 되므로 max_tokens 최소화. temperature 미지원(Claude API 400 deprecated)
 _llm_classify = ChatAnthropic(
     model="claude-haiku-5-5",
     api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
-    temperature=0,
     max_tokens=20,
 )
 

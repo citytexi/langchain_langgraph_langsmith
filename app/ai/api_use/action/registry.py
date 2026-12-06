@@ -51,11 +51,10 @@ def execute_action(action_name: str, args: dict, db: Session, member_id: int) ->
         raise ValueError(f"[registry] 등록되지 않은 action: '{action_name}'")
     return handler(args, db, member_id)
 
-# action 선택 및 파라미터 추출용 LLM
+# action 선택 및 파라미터 추출용 LLM. temperature 미지원(Claude API 400 deprecated)
 _llm = ChatAnthropic(
     model="claude-haiku-5-5",
     api_key=os.getenv("CLAUDE_STUDY_API_KEY"),
-    temperature=0,
 )
 
 # action_list 중 사용자 요청에 맞는 action을 선택 (파라미터 추출 포함).
