@@ -25,7 +25,6 @@ def generate_response(user_message: str) -> str:
                 "content": user_message,
             },
         ],
-        temperature=0.5,
         # Claude는 max_tokens 필수
         max_tokens=500,
     )
@@ -42,7 +41,6 @@ def classify_message(message: str) -> str:
         ],
         tools=CLAUDE_TOOLS,
         tool_choice={"type": "auto"},
-        temperature=0,
         max_tokens=200,
         )
     tool_calls = [block for block in response.content if block.type == "tool_use"]
